@@ -1,0 +1,116 @@
+package io.github.toyota32k.kmp.crossboo.view.player
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import io.github.kdroidfilter.composemediaplayer.VideoPlayerError
+import io.github.kdroidfilter.composemediaplayer.VideoPlayerState
+import io.github.kdroidfilter.composemediaplayer.VideoPlayerSurface
+import io.github.kdroidfilter.composemediaplayer.rememberVideoPlayerState
+import io.github.toyota32k.kmp.boo.bookmp.model.IMediaFileItem
+import io.github.toyota32k.kmp.boo.bookmp.model.IMediaItem
+import io.github.toyota32k.kmp.boo.bookmp.model.IMediaRemoteItem
+import io.github.toyota32k.kmp.boo.bookmp.model.Seconds
+import io.github.toyota32k.kmp.boo.bookmp.model.Seconds.Companion.ms
+import io.github.toyota32k.kmp.boo.bookmp.model.Seconds.Companion.seconds
+import io.github.toyota32k.kmp.util.IUtPropOwner
+import io.github.toyota32k.kmp.util.UtLog
+import kotlinx.coroutines.NonCancellable.key
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+
+class CommonPlayerManager : IPlayerManager, IUtPropOwner {
+    companion object {
+        val logger = UtLog("Player", null, "io.github.toyota32k.kmp.crossboo.view.player.")
+    }
+    override fun togglePlay() {
+        if (playerStateRef.isPlaying) pause() else play()
+    }
+
+    override fun play() {
+        playerStateRef.play()
+    }
+
+    override fun pause() {
+        playerStateRef.pause()
+    }
+
+    override fun seekTo(position: Seconds) {
+        playerStateRef.seekTo(position.sec)
+    }
+    private lateinit var playerStateRef: VideoPlayerState
+
+    override val currentPosition get() = derivedStateOf { playerStateRef.sliderPos.seconds }.value
+    override val duration get() = derivedStateOf { playerStateRef.metadata.duration?.ms ?: Seconds.zero }.value
+    override var status by mutableStateOf(PlayerState.IDLE)
+    override fun sliderSeeking(position: Seconds) {
+        playerStateRef.userDragging = true
+        playerStateRef.sliderPos = position.sec
+    }
+    override fun sliderSought() {
+        playerStateRef.userDragging = false
+        playerStateRef.seekTo(playerStateRef.sliderPos)
+    }
+
+
+
+    @Composable
+    override fun Player(modifier: Modifier, source:IMediaItem, overlay: @Composable () -> Unit) {
+        val playerState = rememberVideoPlayerState()
+        playerStateRef = playerState
+
+        LaunchedEffect(playerState.error) {
+            val error = playerState.error ?: return@LaunchedEffect
+            val msg = when (error) {
+                is VideoPlayerError.CodecError -> "Codec: " + error.message
+                is VideoPlayerError.NetworkError -> "Network: " + error.message
+                is VideoPlayerError.UnknownError -> "Unknown: " + error.message
+                is VideoPlayerError.SourceError -> "Source: " + error.message
+            }
+            logger.error("Error detected: $msg")
+            playerState.clearError()
+            status = PlayerState.ERROR
+        }
+        LaunchedEffect(playerState.isPlaying, playerState.isLoading) {
+            if (playerState.isPlaying) {
+                status = PlayerState.PLAYING
+            }
+            else if (playerState.isLoading) {
+                status = PlayerState.LOADING
+            }
+            else if (status!= PlayerState.ERROR) {
+                status = PlayerState.PAUSED
+            }
+            logger.debug { "status: $status" }
+        }
+        LaunchedEffect(source) {
+            when (source) {
+                is IMediaRemoteItem -> {
+                    playerState.openUri(source.url)
+                }
+                is IMediaFileItem -> {
+                    playerState.openFile(source.file.platformFile)
+                }
+                else -> throw IllegalStateException("Unsupported source type: ${source::class.simpleName}")
+            }
+        }
+
+        VideoPlayerSurface(
+            modifier = modifier,
+            playerState = playerState,
+            overlay = overlay
+        )
+    }
+
+    override fun dispose() {
+    }
+}
+
+fun createCommonPlayerManager() : IPlayerManager {
+    return CommonPlayerManager()
+}
