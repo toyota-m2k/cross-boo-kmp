@@ -14,7 +14,7 @@ plugins {
 kotlin {
     androidTarget {
         compilerOptions {
-            jvmTarget.set(JvmTarget.JVM_11)
+            jvmTarget.set(JvmTarget.JVM_21)
         }
     }
     
@@ -58,9 +58,9 @@ kotlin {
             api(libs.koin.core)
             api(libs.kotlinx.serialization.json)
 
-            implementation("io.github.vinceglb:filekit-core:0.12.0")
-            implementation("io.github.vinceglb:filekit-dialogs:0.12.0")
-            implementation("io.github.vinceglb:filekit-dialogs-compose:0.12.0")
+            implementation("io.github.vinceglb:filekit-core:0.13.0")
+            implementation("io.github.vinceglb:filekit-dialogs:0.13.0")
+            implementation("io.github.vinceglb:filekit-dialogs-compose:0.13.0")
 
             api(libs.kdroid.player)
         }
@@ -83,7 +83,7 @@ kotlin {
                 implementation(libs.kotlinx.coroutinesSwing)
                 // jvmAndroidMain に入れるべきか悩みどころ。
                 // 当面、動画編集機能は デスクトップ版のみ対応予定なので、こちらに入れる。
-                implementation("org.bytedeco:javacv-platform:1.5.10")
+                implementation("org.bytedeco:javacv-platform:1.5.13")
             }
         }
         androidMain {
@@ -141,8 +141,8 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
     }
 }
 

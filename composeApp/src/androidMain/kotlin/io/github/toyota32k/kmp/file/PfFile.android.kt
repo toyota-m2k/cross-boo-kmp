@@ -26,18 +26,18 @@ class AndroidPfStore(override val isSupportDirectory: Boolean=true) : IPfStore {
                 if (!platformFile.isDirectory()) return emptyList()
                 var result: List<IPfFile>? = null
                 platformFile.list { list->
-                    result = list.map { if(it.isDirectory()) AndroidPfDirectory(it) else AndroidPfFile(it) }
+                    result = list.map { if(it.isDirectory()) AndroidPfDirectory(it) else AndroidPfFile(it) }.toList()
                 }
                 return result ?: emptyList()
             }
     }
     override suspend fun pickDirectory(title:String): IPfDirectory? {
-        val dir = FileKit.openDirectoryPicker(title) ?: return null
+        val dir = FileKit.openDirectoryPicker() ?: return null
         return AndroidPfDirectory(dir)
     }
 
     override suspend fun pickFiles(title:String, type: FileKitType): List<IPfFile>? {
-        return FileKit.openFilePicker(type, mode = FileKitMode.Multiple(), title,) ?.map {
+        return FileKit.openFilePicker(type, mode = FileKitMode.Multiple()) ?.map {
             AndroidPfFile(it)
         }
     }

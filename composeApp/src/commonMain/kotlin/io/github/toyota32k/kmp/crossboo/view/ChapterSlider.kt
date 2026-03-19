@@ -21,6 +21,9 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.dp
 import io.github.toyota32k.kmp.boo.bookmp.model.chapter.IChapterList
 import io.github.toyota32k.kmp.boo.bookmp.model.chapter.IMutableChapterList
+import io.github.toyota32k.kmp.util.UtLog
+
+val logger = UtLog("Slider", null,"io.github.toyota32k.kmp.crossboo.")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -58,6 +61,7 @@ private fun CustomChapterTrack(
 //    val chapterInfo by (chapterList as? IMutableChapterList)?.flow?.collectAsState() ?: mutableStateOf(chapterList.listSnapshot())
             // if (chapterList is IMutableChapterList) chapterList.flow.collectAsState() else mutableStateOf(chapterList.listSnapshot())
     key(chapterInfo) {
+        logger.debug("CustomChapterTrack: ${chapterInfo.chapters.size}")
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()

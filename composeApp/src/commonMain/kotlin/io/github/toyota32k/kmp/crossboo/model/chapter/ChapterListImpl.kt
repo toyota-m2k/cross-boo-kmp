@@ -1,7 +1,7 @@
 package io.github.toyota32k.kmp.boo.bookmp.model.chapter
 
 import io.github.toyota32k.kmp.boo.bookmp.model.Range
-import io.github.toyota32k.kmp.boo.bookmp.model.Seconds.Companion.seconds
+import io.github.toyota32k.kmp.boo.bookmp.model.Seconds.Companion.s
 import io.github.toyota32k.kmp.boo.bookmp.model.isNullOrEmpty
 import io.github.toyota32k.kmp.util.UtSortedList
 import io.github.toyota32k.kmp.util.onTrue
@@ -139,7 +139,7 @@ open class ChapterList(list: List<IChapter>) : IChapterList {
                     // enabled --> disabled at r.position
                     skipping = true
                     if (checking < r.position) {
-                        yield(Range(checking.seconds, r.position.seconds))
+                        yield(Range(checking.s, r.position.s))
                         checking = r.position
                     }
                 } else {
@@ -150,7 +150,7 @@ open class ChapterList(list: List<IChapter>) : IChapterList {
             }
         }
         if(!skipping) {
-            yield(Range(checking.seconds, duration.seconds))
+            yield(Range(checking.s, duration.s))
         }
     }
 
@@ -214,14 +214,14 @@ open class ChapterList(list: List<IChapter>) : IChapterList {
         var checking = 0f
         for(r in enabledRanges) {
             if(checking<r.start) {
-                yield(Range(checking.seconds, r.s))
+                yield(Range(checking.s, r.s))
             }
             checking = r.end
             if(checking==0f) {
                 return@sequence // 残りは最後まで有効（これ以降、無効領域はない）
             }
         }
-        yield(Range(checking.seconds, duration.seconds))
+        yield(Range(checking.s, duration.s))
     }
 
     inner class RangeCache: IRangeSource {

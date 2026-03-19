@@ -39,8 +39,6 @@ import io.github.toyota32k.kmp.crossboo.view.player.MediaPlayer
 import io.github.toyota32k.kmp.util.UtLog
 import io.github.toyota32k.kmp.util.platform
 
-private val logger = UtLog("Player", null, "io.github.toyota32k.kmp.boo.bookmp.ui")
-
 @Composable
 fun PlayerPane(
     videoItem: IMediaItem?,
@@ -48,6 +46,7 @@ fun PlayerPane(
     onMenuClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val logger = UtLog("Player", null, "io.github.toyota32k.kmp.boo.bookmp.ui")
     // プレーヤーの状態を保持
 
     // JVM版で発生する不具合（再生を開始しても描画が更新されない）を回避するためのパッチ

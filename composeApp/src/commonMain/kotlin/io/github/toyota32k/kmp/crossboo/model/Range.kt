@@ -1,11 +1,8 @@
 package io.github.toyota32k.kmp.boo.bookmp.model
 
-import androidx.compose.ui.text.intl.Locale
 import io.github.toyota32k.kmp.boo.bookmp.model.Seconds.Companion.ms
-import io.github.toyota32k.kmp.boo.bookmp.model.Seconds.Companion.seconds
 import io.github.toyota32k.kmp.boo.bookmp.model.Seconds.Companion.us
 import io.github.toyota32k.kmp.boo.bookmp.model.Seconds.Companion.zero
-import kotlin.compareTo
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
 import kotlin.jvm.JvmInline
@@ -16,8 +13,8 @@ data class RangeS(val start: Float, val end: Float)
 
 @JvmInline
 value class Seconds(val sec: Float) : Comparable<Seconds> {
-    val ms: Long get() = (sec*1000f).toLong()
-    val us: Long get() = (sec*1000_000f).toLong()
+    val ms: Long get() = (this@Seconds.sec *1000f).toLong()
+    val us: Long get() = (this@Seconds.sec *1000_000f).toLong()
 
     override fun compareTo(other: Seconds): Int {
         return this.sec.compareTo(other.sec)
@@ -37,60 +34,105 @@ value class Seconds(val sec: Float) : Comparable<Seconds> {
     operator fun plus(other: Float): Seconds {
         return Seconds(this.sec + other)
     }
+    operator fun times(other: Float): Seconds {
+        return Seconds(this.sec * other)
+    }
+    operator fun div(other: Float): Seconds {
+        return Seconds(this.sec / other)
+    }
+
     companion object {
         val Long.ms:Seconds get() = Seconds(this/1000f)
         val Long.us:Seconds get() = Seconds(this/1000_000f)
-        val Float.seconds:Seconds get() = Seconds(this)
+        val Float.s:Seconds get() = Seconds(this)
+        val Double.s:Seconds get() = Seconds(this.toFloat())
         val zero = Seconds(0f)
     }
 
-    val time:Time get() = Time(this)
+    private val seconds:Int get() = (ms/1000).toInt().mod(60)
+    private val minutes:Int get() = (ms/1000/60).toInt().mod(60)
+    private val hours: Int get() = (ms/1000/60/60).toInt()
+    private val milliseconds:Int get() = (ms%1000).toInt()
 
-    @JvmInline
-    value class Time(val totalMilliseconds: Long) {
-        constructor(s: Seconds) : this(s.ms)
-        val seconds: Long
-            get() = (totalMilliseconds / 1000) % 60
-
-        val minutes: Long
-            get() = (totalMilliseconds / 1000 / 60) % 60
-
-        val hours: Long
-            get() = (totalMilliseconds / 1000 / 60 / 60)
-
-        val milliseconds: Long
-            get() = totalMilliseconds % 1000
-        // HH:MM:SS    00:00:00
-        fun formatH() : String {
-            return "${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}'${seconds.toString().padStart(2, '0')}\""
-        }
-        fun formatHm() : String {
-            return "${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}'${seconds.toString().padStart(2, '0')}\" ${milliseconds.toString().padStart(3, '0')}"
-        }
-        // MM:SS   00:00:00
-        fun formatM() : String {
-            return "${minutes.toString().padStart(2, '0')}'${seconds.toString().padStart(2, '0')}\""
-        }
-        // MM:SS:MS    00:00:000
-        fun formatMm() : String {
-            return "${minutes.toString().padStart(2, '0')}'${seconds.toString().padStart(2, '0')}\" ${milliseconds.toString().padStart(3, '0')}"
-        }
-        // SS MS/10  00 00
-        fun formatS(format:String="%02d\" %02d") : String {
-            return "${seconds.toString().padStart(2, '0')}\" ${(milliseconds/10).toString().padStart(2, '0')}"
-        }
-        // SS MS    00 000
-        fun formatSm() : String {
-            return "${seconds.toString().padStart(2, '0')}\" ${milliseconds.toString().padStart(3, '0')}"
-        }
-        fun formatAuto() : String {
-            return when {
-                hours>0 -> formatH()
-                minutes>0 -> formatM()
-                else-> formatS()
-            }
+    // HH:MM:SS    00:00:00
+    fun formatH() : String {
+        return "${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}'${seconds.toString().padStart(2, '0')}\""
+    }
+    fun formatHm() : String {
+        return "${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}'${seconds.toString().padStart(2, '0')}\" ${milliseconds.toString().padStart(3, '0')}"
+    }
+    // MM:SS   00:00:00
+    fun formatM() : String {
+        return "${minutes.toString().padStart(2, '0')}'${seconds.toString().padStart(2, '0')}\""
+    }
+    // MM:SS:MS    00:00:000
+    fun formatMm() : String {
+        return "${minutes.toString().padStart(2, '0')}'${seconds.toString().padStart(2, '0')}\" ${milliseconds.toString().padStart(3, '0')}"
+    }
+    // SS MS/10  00 00
+    fun formatS(format:String="%02d\" %02d") : String {
+        return "${seconds.toString().padStart(2, '0')}\" ${(milliseconds/10).toString().padStart(2, '0')}"
+    }
+    // SS MS    00 000
+    fun formatSm() : String {
+        return "${seconds.toString().padStart(2, '0')}\" ${milliseconds.toString().padStart(3, '0')}"
+    }
+    fun formatAuto(max:Seconds? = null) : String {
+        val ref = max ?: this
+        return when {
+            ref.hours>0 -> formatH()
+            ref.minutes>0 -> formatM()
+            else-> formatS()
         }
     }
+
+//    val time:Time get() = Time(this)
+//
+//    @JvmInline
+//    value class Time(val totalMilliseconds: Long) {
+//        constructor(s: Seconds) : this(s.ms)
+//        val seconds: Long
+//            get() = (totalMilliseconds / 1000) % 60
+//
+//        val minutes: Long
+//            get() = (totalMilliseconds / 1000 / 60) % 60
+//
+//        val hours: Long
+//            get() = (totalMilliseconds / 1000 / 60 / 60)
+//
+//        val milliseconds: Long
+//            get() = totalMilliseconds % 1000
+//        // HH:MM:SS    00:00:00
+//        fun formatH() : String {
+//            return "${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}'${seconds.toString().padStart(2, '0')}\""
+//        }
+//        fun formatHm() : String {
+//            return "${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}'${seconds.toString().padStart(2, '0')}\" ${milliseconds.toString().padStart(3, '0')}"
+//        }
+//        // MM:SS   00:00:00
+//        fun formatM() : String {
+//            return "${minutes.toString().padStart(2, '0')}'${seconds.toString().padStart(2, '0')}\""
+//        }
+//        // MM:SS:MS    00:00:000
+//        fun formatMm() : String {
+//            return "${minutes.toString().padStart(2, '0')}'${seconds.toString().padStart(2, '0')}\" ${milliseconds.toString().padStart(3, '0')}"
+//        }
+//        // SS MS/10  00 00
+//        fun formatS(format:String="%02d\" %02d") : String {
+//            return "${seconds.toString().padStart(2, '0')}\" ${(milliseconds/10).toString().padStart(2, '0')}"
+//        }
+//        // SS MS    00 000
+//        fun formatSm() : String {
+//            return "${seconds.toString().padStart(2, '0')}\" ${milliseconds.toString().padStart(3, '0')}"
+//        }
+//        fun formatAuto() : String {
+//            return when {
+//                hours>0 -> formatH()
+//                minutes>0 -> formatM()
+//                else-> formatS()
+//            }
+//        }
+//    }
 }
 
 data class Range (val s: Seconds, val e:Seconds) {

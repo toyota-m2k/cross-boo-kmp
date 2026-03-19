@@ -1,6 +1,13 @@
 package io.github.toyota32k.kmp.crossboo.view.player
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import io.github.toyota32k.kmp.boo.bookmp.model.IMediaItem
 import io.github.toyota32k.kmp.boo.bookmp.model.Seconds
@@ -23,7 +30,9 @@ interface IPlayerManager: IDisposable {
     val status: PlayerState
     val duration: Seconds
 
-    fun sliderSeeking(position: Seconds)
+    // Slider Value : Normalized Value in 0..1000
+    val seekPosition: Float // 0..1000
+    fun sliderSeeking(pos: Float)
     fun sliderSought()
 
     @Composable
@@ -35,5 +44,4 @@ interface IPlayerManager: IDisposable {
 }
 
 expect fun createPlayerManager(): IPlayerManager
-
 

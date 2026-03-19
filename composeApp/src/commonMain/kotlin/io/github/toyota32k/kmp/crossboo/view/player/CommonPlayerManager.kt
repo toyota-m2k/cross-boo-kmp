@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -17,12 +16,9 @@ import io.github.toyota32k.kmp.boo.bookmp.model.IMediaItem
 import io.github.toyota32k.kmp.boo.bookmp.model.IMediaRemoteItem
 import io.github.toyota32k.kmp.boo.bookmp.model.Seconds
 import io.github.toyota32k.kmp.boo.bookmp.model.Seconds.Companion.ms
-import io.github.toyota32k.kmp.boo.bookmp.model.Seconds.Companion.seconds
+import io.github.toyota32k.kmp.boo.bookmp.model.Seconds.Companion.s
 import io.github.toyota32k.kmp.util.IUtPropOwner
 import io.github.toyota32k.kmp.util.UtLog
-import kotlinx.coroutines.NonCancellable.key
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 
 class CommonPlayerManager : IPlayerManager, IUtPropOwner {
     companion object {
@@ -45,16 +41,19 @@ class CommonPlayerManager : IPlayerManager, IUtPropOwner {
     }
     private lateinit var playerStateRef: VideoPlayerState
 
-    override val currentPosition get() = derivedStateOf { playerStateRef.sliderPos.seconds }.value
-    override val duration get() = derivedStateOf { playerStateRef.metadata.duration?.ms ?: Seconds.zero }.value
+    override val currentPosition by derivedStateOf { playerStateRef.currentTime.s  }
+    override var duration by mutableStateOf(Seconds.zero) // derivedStateOf { playerStateRef.metadata.duration?.ms ?: Seconds.zero }
     override var status by mutableStateOf(PlayerState.IDLE)
-    override fun sliderSeeking(position: Seconds) {
+
+    override val seekPosition by derivedStateOf { playerStateRef.sliderPos }
+    override fun sliderSeeking(pos: Float) {
+        playerStateRef.sliderPos = pos
         playerStateRef.userDragging = true
-        playerStateRef.sliderPos = position.sec
     }
     override fun sliderSought() {
         playerStateRef.userDragging = false
         playerStateRef.seekTo(playerStateRef.sliderPos)
+        logger.debug("finish at ${playerStateRef.sliderPos}")
     }
 
 
@@ -79,6 +78,7 @@ class CommonPlayerManager : IPlayerManager, IUtPropOwner {
         LaunchedEffect(playerState.isPlaying, playerState.isLoading) {
             if (playerState.isPlaying) {
                 status = PlayerState.PLAYING
+                duration = playerState.metadata.duration?.ms ?: Seconds.zero
             }
             else if (playerState.isLoading) {
                 status = PlayerState.LOADING
@@ -86,7 +86,7 @@ class CommonPlayerManager : IPlayerManager, IUtPropOwner {
             else if (status!= PlayerState.ERROR) {
                 status = PlayerState.PAUSED
             }
-            logger.debug { "status: $status" }
+//            logger.debug { "status: $status" }
         }
         LaunchedEffect(source) {
             when (source) {

@@ -26,7 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import io.github.toyota32k.kmp.boo.bookmp.model.IMediaItem
 import io.github.toyota32k.kmp.boo.bookmp.model.Seconds
-import io.github.toyota32k.kmp.boo.bookmp.model.Seconds.Companion.seconds
+import io.github.toyota32k.kmp.boo.bookmp.model.Seconds.Companion.s
 import io.github.toyota32k.kmp.boo.bookmp.model.chapter.IChapterEditor
 import io.github.toyota32k.kmp.boo.bookmp.model.chapter.IChapterList
 import io.github.toyota32k.kmp.boo.bookmp.model.chapter.IMutableChapterList
@@ -52,7 +52,7 @@ fun MediaPlayer(modifier: Modifier, source: IMediaItem, chapterList: IChapterLis
             Box(modifier = Modifier.fillMaxSize()) {
                 // Regular UI
                 // 下部コントロールバー
-                var seekingByUser: Seconds? by remember { mutableStateOf(null) }
+//                var seekingByUser: Seconds? by remember { mutableStateOf(null) }
                 Column(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
@@ -75,14 +75,14 @@ fun MediaPlayer(modifier: Modifier, source: IMediaItem, chapterList: IChapterLis
                                 ControlPanelCommand.JumpToPreviousChapter -> {
                                     val currentPos = playerManager.currentPosition.sec
                                     chapterList.prev(currentPos)?.apply {
-                                        playerManager.seekTo(position.seconds)
+                                        playerManager.seekTo(position.s)
                                     }
                                 }
 
                                 ControlPanelCommand.JumpToNextChapter -> {
                                     val currentPos = playerManager.currentPosition.sec
                                     chapterList.next(currentPos)?.apply {
-                                        playerManager.seekTo(position.seconds)
+                                        playerManager.seekTo(position.s)
                                     }
                                 }
 
@@ -124,17 +124,17 @@ fun MediaPlayer(modifier: Modifier, source: IMediaItem, chapterList: IChapterLis
                         },
                     )
                     // シークバーを追加
+                    logger.verbose { "sliderPos: ${playerManager.seekPosition}" }
                     ChapterSlider(
-                        value = (seekingByUser ?: playerManager.currentPosition).sec,
+                        value = playerManager.seekPosition,
                         valueRange = 0f..1000f,
                         onValueChange = { newValue ->
-                            seekingByUser = newValue.seconds
-                            logger.verbose { "seeking: $newValue" }
+                            playerManager.sliderSeeking(newValue)
+                            logger.debug { "seeking: $newValue" }
                         },
                         onValueChangeFinished = {
-                            val pos = seekingByUser ?: playerManager.currentPosition
-                            playerManager.seekTo(pos)
-                            seekingByUser = null
+                            playerManager.sliderSought()
+                            logger.verbose { "sought" }
                         },
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                         chapterList = chapterList,
@@ -157,7 +157,7 @@ fun MediaPlayer(modifier: Modifier, source: IMediaItem, chapterList: IChapterLis
                             )
                         }
                         Text(
-                            text = "${playerManager.currentPosition.time.formatAuto()} / ${playerManager.duration.time.formatAuto()}",
+                            text = "${playerManager.currentPosition.formatAuto(playerManager.duration)} / ${playerManager.duration.formatAuto()}",
                             color = Color.White
                         )
 
