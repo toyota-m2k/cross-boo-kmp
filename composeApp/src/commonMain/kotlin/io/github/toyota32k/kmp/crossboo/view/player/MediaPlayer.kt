@@ -16,24 +16,23 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import io.github.toyota32k.kmp.boo.bookmp.model.IMediaItem
-import io.github.toyota32k.kmp.boo.bookmp.model.Seconds
-import io.github.toyota32k.kmp.boo.bookmp.model.Seconds.Companion.s
-import io.github.toyota32k.kmp.boo.bookmp.model.chapter.IChapterEditor
-import io.github.toyota32k.kmp.boo.bookmp.model.chapter.IChapterList
-import io.github.toyota32k.kmp.boo.bookmp.model.chapter.IMutableChapterList
-import io.github.toyota32k.kmp.boo.bookmp.model.chapter.addChapterAndDisableBefore
-import io.github.toyota32k.kmp.boo.bookmp.model.chapter.removeNextChapter
-import io.github.toyota32k.kmp.boo.bookmp.model.chapter.removePreviousChapter
-import io.github.toyota32k.kmp.boo.bookmp.model.chapter.toggleSkip
+import io.github.toyota32k.kmp.crossboo.model.IMediaItem
+import io.github.toyota32k.kmp.crossboo.model.Seconds
+import io.github.toyota32k.kmp.crossboo.model.chapter.IChapterEditor
+import io.github.toyota32k.kmp.crossboo.model.chapter.IChapterList
+import io.github.toyota32k.kmp.crossboo.model.chapter.IMutableChapterList
+import io.github.toyota32k.kmp.crossboo.model.chapter.addChapterAndDisableBefore
+import io.github.toyota32k.kmp.crossboo.model.chapter.removeNextChapter
+import io.github.toyota32k.kmp.crossboo.model.chapter.removePreviousChapter
+import io.github.toyota32k.kmp.crossboo.model.chapter.toggleSkip
 import io.github.toyota32k.kmp.crossboo.view.ChapterSlider
 import io.github.toyota32k.kmp.crossboo.view.ControlPanelButtons
 import io.github.toyota32k.kmp.crossboo.view.ControlPanelCommand
@@ -47,6 +46,10 @@ fun MediaPlayer(modifier: Modifier, source: IMediaItem, chapterList: IChapterLis
             playerManager.dispose()
         }
     }
+    LaunchedEffect(playerManager.duration) {
+        chapterList.setup(playerManager.duration)
+    }
+
     val isFullscreen by remember { mutableStateOf(false) }
     playerManager.Player(modifier, source) {
             Box(modifier = Modifier.fillMaxSize()) {
@@ -67,22 +70,22 @@ fun MediaPlayer(modifier: Modifier, source: IMediaItem, chapterList: IChapterLis
                         mutableChapter = chapterList is IMutableChapterList,
                         tint = Color.White,
                         onCommand = { command ->
+                            val currentSliderTime: Seconds = chapterList.unnormalize(playerManager.seekPosition, 0f, 1000f)
+
                             when (command) {
                                 ControlPanelCommand.TogglePlay -> {
                                     playerManager.togglePlay()
                                 }
 
                                 ControlPanelCommand.JumpToPreviousChapter -> {
-                                    val currentPos = playerManager.currentPosition.sec
-                                    chapterList.prev(currentPos)?.apply {
-                                        playerManager.seekTo(position.s)
+                                    chapterList.prev(currentSliderTime)?.apply {
+                                        playerManager.seekTo(position)
                                     }
                                 }
 
                                 ControlPanelCommand.JumpToNextChapter -> {
-                                    val currentPos = playerManager.currentPosition.sec
-                                    chapterList.next(currentPos)?.apply {
-                                        playerManager.seekTo(position.s)
+                                    chapterList.next(currentSliderTime)?.apply {
+                                        playerManager.seekTo(position)
                                     }
                                 }
 
@@ -95,27 +98,27 @@ fun MediaPlayer(modifier: Modifier, source: IMediaItem, chapterList: IChapterLis
                                     if (chapterList is IChapterEditor) {
                                         when (command) {
                                             ControlPanelCommand.AddChapter -> {
-                                                chapterList.addChapter(playerManager.currentPosition.sec)
+                                                chapterList.addChapter(currentSliderTime)
                                             }
 
                                             ControlPanelCommand.AddChapterAndDisableAfter -> {
-                                                chapterList.addChapter(playerManager.currentPosition.sec, skip = true)
+                                                chapterList.addChapter(currentSliderTime, skip = true)
                                             }
 
                                             ControlPanelCommand.AddChapterAndDisableBefore -> {
-                                                chapterList.addChapterAndDisableBefore(playerManager.currentPosition.sec)
+                                                chapterList.addChapterAndDisableBefore(currentSliderTime)
                                             }
 
                                             ControlPanelCommand.ToggleChapterBlocked -> {
-                                                chapterList.toggleSkip(playerManager.currentPosition.sec)
+                                                chapterList.toggleSkip(currentSliderTime)
                                             }
 
                                             ControlPanelCommand.RemoveNextChapter -> {
-                                                chapterList.removeNextChapter(playerManager.currentPosition.sec)
+                                                chapterList.removeNextChapter(currentSliderTime)
                                             }
 
                                             ControlPanelCommand.RemovePreviousChapter -> {
-                                                chapterList.removePreviousChapter(playerManager.currentPosition.sec)
+                                                chapterList.removePreviousChapter(currentSliderTime)
                                             }
                                         }
                                     }

@@ -1,6 +1,6 @@
 package io.github.toyota32k.kmp.crossboo.view
 
-import io.github.toyota32k.kmp.boo.bookmp.model.IMediaItem
+import io.github.toyota32k.kmp.crossboo.model.IMediaItem
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -32,8 +32,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import io.github.toyota32k.kmp.boo.bookmp.model.EmptyMediaSource
-import io.github.toyota32k.kmp.boo.bookmp.model.IMediaSource
+import io.github.toyota32k.kmp.crossboo.model.EmptyMediaSource
+import io.github.toyota32k.kmp.crossboo.model.IMediaSource
 import io.github.toyota32k.kmp.util.UtLog
 
 @Composable

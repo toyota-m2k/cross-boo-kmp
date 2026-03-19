@@ -11,12 +11,12 @@ import io.github.kdroidfilter.composemediaplayer.VideoPlayerError
 import io.github.kdroidfilter.composemediaplayer.VideoPlayerState
 import io.github.kdroidfilter.composemediaplayer.VideoPlayerSurface
 import io.github.kdroidfilter.composemediaplayer.rememberVideoPlayerState
-import io.github.toyota32k.kmp.boo.bookmp.model.IMediaFileItem
-import io.github.toyota32k.kmp.boo.bookmp.model.IMediaItem
-import io.github.toyota32k.kmp.boo.bookmp.model.IMediaRemoteItem
-import io.github.toyota32k.kmp.boo.bookmp.model.Seconds
-import io.github.toyota32k.kmp.boo.bookmp.model.Seconds.Companion.ms
-import io.github.toyota32k.kmp.boo.bookmp.model.Seconds.Companion.s
+import io.github.toyota32k.kmp.crossboo.model.IMediaFileItem
+import io.github.toyota32k.kmp.crossboo.model.IMediaItem
+import io.github.toyota32k.kmp.crossboo.model.IMediaRemoteItem
+import io.github.toyota32k.kmp.crossboo.model.Seconds
+import io.github.toyota32k.kmp.crossboo.model.Seconds.Companion.ms
+import io.github.toyota32k.kmp.crossboo.model.Seconds.Companion.seconds
 import io.github.toyota32k.kmp.util.IUtPropOwner
 import io.github.toyota32k.kmp.util.UtLog
 
@@ -38,10 +38,13 @@ class CommonPlayerManager : IPlayerManager, IUtPropOwner {
 
     override fun seekTo(position: Seconds) {
         playerStateRef.seekTo(position.sec)
+        if (duration>Seconds.zero) {
+            playerStateRef.sliderPos = position.sec * 1000f / duration.sec
+        }
     }
     private lateinit var playerStateRef: VideoPlayerState
 
-    override val currentPosition by derivedStateOf { playerStateRef.currentTime.s  }
+    override val currentPosition by derivedStateOf { playerStateRef.currentTime.seconds }
     override var duration by mutableStateOf(Seconds.zero) // derivedStateOf { playerStateRef.metadata.duration?.ms ?: Seconds.zero }
     override var status by mutableStateOf(PlayerState.IDLE)
 

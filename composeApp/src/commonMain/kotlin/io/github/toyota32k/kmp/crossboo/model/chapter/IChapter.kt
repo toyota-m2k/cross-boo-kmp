@@ -1,10 +1,11 @@
-package io.github.toyota32k.kmp.boo.bookmp.model.chapter
+package io.github.toyota32k.kmp.crossboo.model.chapter
 
-import io.github.toyota32k.kmp.boo.bookmp.model.Range
+import io.github.toyota32k.kmp.crossboo.model.Range
+import io.github.toyota32k.kmp.crossboo.model.Seconds
 import kotlinx.coroutines.flow.StateFlow
 
 interface IChapter {
-    val position:Float
+    val position: Seconds
     val label:String
     val skip:Boolean
 }
@@ -29,20 +30,34 @@ data class NeighborChapter(val prev:Int, val hit:Int, val next:Int) {
 }
 
 interface IRangeSource {
-    fun enabledRanges(trimming: Range = Range.Companion.empty, duration: Float) : List<Range>
-    fun disabledRanges(trimming: Range = Range.Companion.empty, duration:Float) : List<Range>
+    /**
+     * 有効な範囲リストを取得
+     */
+    fun enabledRanges(trimming: Range = Range.Companion.empty) : List<Range>
+
+    /**
+     * 無効な範囲リストを取得
+     */
+    fun disabledRanges(trimming: Range = Range.Companion.empty) : List<Range>
 }
 
 interface IChapterList : IRangeSource {
     val chapters:List<IChapter>
-    fun prev(current:Float) : IChapter?
-    fun next(current:Float) : IChapter?
-    fun getChapterAround(position:Float):IChapter?
-    fun getNeighborChapters(pivot:Float): NeighborChapter
+//    val duration: Seconds
 
-    fun indexOf(position:Float):Int
+    fun setup(duration: Seconds)
+    fun clear()
+    fun normalize(position: Seconds, min: Float=0f, max: Float=1f): Float
+    fun unnormalize(position: Float, min: Float=0f, max: Float=1f): Seconds
+
+    fun prev(current: Seconds) : IChapter?
+    fun next(current: Seconds) : IChapter?
+    fun getChapterAround(position: Seconds):IChapter?
+    fun getNeighborChapters(pivot: Seconds): NeighborChapter
+
+    fun indexOf(position: Seconds):Int
     val isEmpty:Boolean
-        get() = chapters.isEmpty() || (chapters.size==1 && chapters[0].position==0f && !chapters[0].skip)
+        get() = chapters.isEmpty() || (chapters.size==1 && chapters[0].position==Seconds.zero && !chapters[0].skip)
 
     val isNotEmpty:Boolean get() = !isEmpty
 
@@ -54,32 +69,44 @@ interface IChapterList : IRangeSource {
         override val chapters: List<IChapter>
             get() = emptyList()
 
-        override fun prev(current: Float): IChapter? {
+        override fun setup(duration: Seconds) {
+        }
+
+        override fun clear() {
+        }
+        override fun normalize(position: Seconds, min: Float, max: Float): Float {
+            return 0f
+        }
+        override fun unnormalize(position: Float, min: Float, max: Float): Seconds {
+            return Seconds.zero
+        }
+
+        override fun prev(current: Seconds): IChapter? {
             return null
         }
 
-        override fun next(current: Float): IChapter? {
+        override fun next(current: Seconds): IChapter? {
             return null
         }
 
 
-        override fun getChapterAround(position: Float): IChapter? {
+        override fun getChapterAround(position: Seconds): IChapter? {
             return null
         }
 
-        override fun enabledRanges(trimming: Range, duration: Float): List<Range> {
+        override fun enabledRanges(trimming: Range): List<Range> {
             return emptyList()
         }
 
-        override fun disabledRanges(trimming: Range, duration:Float): List<Range> {
+        override fun disabledRanges(trimming: Range): List<Range> {
             return emptyList()
         }
 
-        override fun getNeighborChapters(pivot: Float): NeighborChapter {
+        override fun getNeighborChapters(pivot: Seconds): NeighborChapter {
             return NeighborChapter.empty
         }
 
-        override fun indexOf(position: Float): Int {
+        override fun indexOf(position: Seconds): Int {
             return -1
         }
 
@@ -96,14 +123,13 @@ interface IChapterList : IRangeSource {
     }
 }
 
-
 fun IChapterList.indexOf(chapter: IChapter):Int
         = indexOf(chapter.position)
 fun IChapterList.chapterAt(index:Int): IChapter? {
     if(index<0 || chapters.size<=index) return null
     return chapters[index]
 }
-fun IChapterList.chapterOn(position:Float):IChapter? {
+fun IChapterList.chapterOn(position:Seconds):IChapter? {
     val i = indexOf(position)
     if(i<0) return null
     return chapterAt(i)
@@ -120,7 +146,7 @@ interface IMutableChapterList : IChapterList {
      * @param skip false: スキップしない / true:スキップする / null: 挿入位置の状態を継承
      * @return  true: 挿入した / 挿入できなかった
      */
-    fun addChapter(position: Float, label:String="", skip:Boolean?=null):Boolean
+    fun addChapter(position: Seconds, label:String="", skip:Boolean?=null):Boolean
 
     /**
      * チャプターの属性を変更
@@ -130,7 +156,7 @@ interface IMutableChapterList : IChapterList {
      * @param skip false: スキップしない / true:スキップする / null: 変更しない
      * @return true: 変更した / false: 変更しなかった（チャプターが存在しない、or 属性が変化しない）
      */
-    fun updateChapter(position: Float, label:String?=null, skip:Boolean?=null):Boolean
+    fun updateChapter(position: Seconds, label:String?=null, skip:Boolean?=null):Boolean
     fun updateChapterAt(index:Int, label: String?, skip:Boolean?=null):Boolean
 
     /**
@@ -153,13 +179,13 @@ fun IMutableChapterList.updateChapter(chapter:IChapter, label:String?=null, skip
 fun IMutableChapterList.updateChapter(chapter:IChapter):Boolean
         = updateChapter(chapter.position, chapter.label, chapter.skip)
 
-fun IMutableChapterList.skipChapter(position:Float, skip: Boolean):Boolean {
+fun IMutableChapterList.skipChapter(position:Seconds, skip: Boolean):Boolean {
     return updateChapter(position, null, skip)
 }
 fun IMutableChapterList.skipChapter(chapter: IChapter, skip: Boolean):Boolean
         = skipChapter(chapter.position, skip)
 
-fun IMutableChapterList.removeChapter(position:Float):Boolean {
+fun IMutableChapterList.removeChapter(position:Seconds):Boolean {
     val index = indexOf(position)
     if(index<=0) return false       // index 0 は削除禁止
     return removeChapterAt(index)

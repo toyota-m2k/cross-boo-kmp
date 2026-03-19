@@ -1,15 +1,13 @@
-package io.github.toyota32k.kmp.boo.bookmp.model
+package io.github.toyota32k.kmp.crossboo.model
 
-import io.github.toyota32k.kmp.boo.bookmp.model.Seconds.Companion.ms
-import io.github.toyota32k.kmp.boo.bookmp.model.Seconds.Companion.us
-import io.github.toyota32k.kmp.boo.bookmp.model.Seconds.Companion.zero
+import io.github.toyota32k.kmp.crossboo.model.Seconds.Companion.zero
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.contract
 import kotlin.jvm.JvmInline
 
-data class RangeMS(val startMs: Long, val endMs: Long)
-data class RangeUS(val startUs: Long, val endUs: Long)
-data class RangeS(val start: Float, val end: Float)
+//data class RangeMS(val startMs: Long, val endMs: Long)
+//data class RangeUS(val startUs: Long, val endUs: Long)
+//data class RangeS(val start: Float, val end: Float)
 
 @JvmInline
 value class Seconds(val sec: Float) : Comparable<Seconds> {
@@ -41,41 +39,43 @@ value class Seconds(val sec: Float) : Comparable<Seconds> {
         return Seconds(this.sec / other)
     }
 
+    val isZero:Boolean get() = sec == 0f
+
     companion object {
         val Long.ms:Seconds get() = Seconds(this/1000f)
         val Long.us:Seconds get() = Seconds(this/1000_000f)
-        val Float.s:Seconds get() = Seconds(this)
-        val Double.s:Seconds get() = Seconds(this.toFloat())
+        val Float.seconds:Seconds get() = Seconds(this)
+        val Double.seconds:Seconds get() = Seconds(this.toFloat())
         val zero = Seconds(0f)
     }
 
-    private val seconds:Int get() = (ms/1000).toInt().mod(60)
+    private val secs:Int get() = (ms/1000).toInt().mod(60)
     private val minutes:Int get() = (ms/1000/60).toInt().mod(60)
     private val hours: Int get() = (ms/1000/60/60).toInt()
     private val milliseconds:Int get() = (ms%1000).toInt()
 
     // HH:MM:SS    00:00:00
     fun formatH() : String {
-        return "${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}'${seconds.toString().padStart(2, '0')}\""
+        return "${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}'${secs.toString().padStart(2, '0')}\""
     }
     fun formatHm() : String {
-        return "${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}'${seconds.toString().padStart(2, '0')}\" ${milliseconds.toString().padStart(3, '0')}"
+        return "${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}'${secs.toString().padStart(2, '0')}\" ${milliseconds.toString().padStart(3, '0')}"
     }
     // MM:SS   00:00:00
     fun formatM() : String {
-        return "${minutes.toString().padStart(2, '0')}'${seconds.toString().padStart(2, '0')}\""
+        return "${minutes.toString().padStart(2, '0')}'${secs.toString().padStart(2, '0')}\""
     }
     // MM:SS:MS    00:00:000
     fun formatMm() : String {
-        return "${minutes.toString().padStart(2, '0')}'${seconds.toString().padStart(2, '0')}\" ${milliseconds.toString().padStart(3, '0')}"
+        return "${minutes.toString().padStart(2, '0')}'${secs.toString().padStart(2, '0')}\" ${milliseconds.toString().padStart(3, '0')}"
     }
     // SS MS/10  00 00
     fun formatS(format:String="%02d\" %02d") : String {
-        return "${seconds.toString().padStart(2, '0')}\" ${(milliseconds/10).toString().padStart(2, '0')}"
+        return "${secs.toString().padStart(2, '0')}\" ${(milliseconds/10).toString().padStart(2, '0')}"
     }
     // SS MS    00 000
     fun formatSm() : String {
-        return "${seconds.toString().padStart(2, '0')}\" ${milliseconds.toString().padStart(3, '0')}"
+        return "${secs.toString().padStart(2, '0')}\" ${milliseconds.toString().padStart(3, '0')}"
     }
     fun formatAuto(max:Seconds? = null) : String {
         val ref = max ?: this
@@ -168,19 +168,19 @@ data class Range (val s: Seconds, val e:Seconds) {
             return r?.clamp(pos) ?: pos
         }
 
-        fun fromRangeMS(range: RangeMS):Range {
-            return Range(range.startMs.ms, range.endMs.ms)
-        }
-        fun fromRangeUS(range: RangeUS):Range {
-            return Range(range.startUs.us, range.endUs.us)
-        }
+//        fun fromRangeMS(range: RangeMS):Range {
+//            return Range(range.startMs.ms, range.endMs.ms)
+//        }
+//        fun fromRangeUS(range: RangeUS):Range {
+//            return Range(range.startUs.us, range.endUs.us)
+//        }
     }
-    fun asRangeMs():RangeMS {
-        return RangeMS(s.ms, e.ms)
-    }
-    fun asRangeUs():RangeUS {
-        return RangeUS(s.us, e.us)
-    }
+//    fun asRangeMs():RangeMS {
+//        return RangeMS(s.ms, e.ms)
+//    }
+//    fun asRangeUs():RangeUS {
+//        return RangeUS(s.us, e.us)
+//    }
 }
 
 fun Range?.clamp(pos:Float):Float {

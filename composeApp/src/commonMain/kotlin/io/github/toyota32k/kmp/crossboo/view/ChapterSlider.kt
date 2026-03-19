@@ -19,8 +19,9 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.dp
-import io.github.toyota32k.kmp.boo.bookmp.model.chapter.IChapterList
-import io.github.toyota32k.kmp.boo.bookmp.model.chapter.IMutableChapterList
+import io.github.toyota32k.kmp.crossboo.model.Seconds
+import io.github.toyota32k.kmp.crossboo.model.chapter.IChapterList
+import io.github.toyota32k.kmp.crossboo.model.chapter.IMutableChapterList
 import io.github.toyota32k.kmp.util.UtLog
 
 val logger = UtLog("Slider", null,"io.github.toyota32k.kmp.crossboo.")
@@ -70,10 +71,6 @@ private fun CustomChapterTrack(
             val trackWidth = size.width
             val trackHeight = size.height
             val trackBarBaseY = trackHeight - 4.dp.toPx() // トラックバーのベース位置
-            val min = sliderState.valueRange.start
-            val max = sliderState.valueRange.endInclusive
-            if (max - min < 0.01f) return@Canvas // 値の範囲が小さすぎる場合は描画しない
-
             drawLine(
                 color = Color.Gray,
                 start = Offset(0f, trackBarBaseY),
@@ -83,9 +80,9 @@ private fun CustomChapterTrack(
             )
 
             // 各チャプターの範囲を描画
-            chapterInfo.rangeSource.enabledRanges(duration = max).forEach { range ->
-                val startX = trackWidth * range.start / max
-                val endX = trackWidth * range.end / max
+            chapterInfo.rangeSource.enabledRanges().forEach { range ->
+                val startX = trackWidth * chapterList.normalize(range.s)
+                val endX = trackWidth * chapterList.normalize(range.e)
 
                 drawLine(
                     color = Color.Blue,
@@ -103,7 +100,7 @@ private fun CustomChapterTrack(
             val iconWidth = bounds.width * scale
             val iconHeight = bounds.height * scale
             chapterInfo.chapters.forEach { chapter ->
-                val x = trackWidth * (chapter.position / max).coerceIn(0f, 1f)
+                val x = trackWidth * chapterList.normalize(chapter.position)
 
                 translate(
                     left = x - iconWidth / 2,

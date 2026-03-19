@@ -1,5 +1,6 @@
-package io.github.toyota32k.kmp.boo.bookmp.model.chapter
+package io.github.toyota32k.kmp.crossboo.model.chapter
 
+import io.github.toyota32k.kmp.crossboo.model.Seconds
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -16,8 +17,7 @@ interface IChapterEditor : IMutableChapterList {
 /**
  * IMutableChapterList にUndo/Redoの機能を授けるｗ
  */
-@Suppress("unused")
-class ChapterEditor(private val target:IMutableChapterList) : IChapterEditor, IMutableChapterList by target {
+class ChapterEditor(private val target: IMutableChapterList) : IChapterEditor, IMutableChapterList by target {
     constructor() : this(MutableChapterList())
     interface IOperation {
         fun redo()
@@ -28,7 +28,7 @@ class ChapterEditor(private val target:IMutableChapterList) : IChapterEditor, IM
     private val current = MutableStateFlow(0)     // 次回挿入位置を指している（undoされていなければ buffer.size と等しい）
     private var dirtyMark = 0   // 編集開始時はゼロ、編集後保存すると、保存時の"current" の値となる。current.value == dirtyMark なら編集ナシと判断する。
 
-    inner class AddOperation(private val position: Float, private val label:String, private val skip:Boolean?):IOperation {
+    inner class AddOperation(private val position: Seconds, private val label:String, private val skip:Boolean?):IOperation {
         override fun redo() {
             target.addChapter(position, label, skip)
         }
@@ -47,7 +47,7 @@ class ChapterEditor(private val target:IMutableChapterList) : IChapterEditor, IM
         }
     }
 
-    inner class UpdateOperation(private val position:Float, private val label:String?, private val skip:Boolean?, val chapter:IChapter) : IOperation {
+    inner class UpdateOperation(private val position: Seconds, private val label:String?, private val skip:Boolean?, val chapter: IChapter) : IOperation {
         override fun redo() {
             target.updateChapter(position, label, skip)
         }
@@ -74,7 +74,7 @@ class ChapterEditor(private val target:IMutableChapterList) : IChapterEditor, IM
     }
 
 
-    override fun addChapter(position: Float, label: String, skip: Boolean?): Boolean {
+    override fun addChapter(position: Seconds, label: String, skip: Boolean?): Boolean {
         if(!target.addChapter(position, label, skip)) {
             return false
         }
@@ -82,7 +82,7 @@ class ChapterEditor(private val target:IMutableChapterList) : IChapterEditor, IM
         return true
     }
 
-    override fun updateChapter(position: Float, label: String?, skip: Boolean?): Boolean {
+    override fun updateChapter(position: Seconds, label: String?, skip: Boolean?): Boolean {
         val chapter = chapterOn(position) ?: return false
         if(!target.updateChapter(position, label, skip)) {
             return false
@@ -134,7 +134,7 @@ class ChapterEditor(private val target:IMutableChapterList) : IChapterEditor, IM
 
 }
 
-fun IChapterEditor.addChapterAndDisableBefore(position: Float, label: String = ""):Boolean {
+fun IChapterEditor.addChapterAndDisableBefore(position: Seconds, label: String = ""):Boolean {
     val neighbor = getNeighborChapters(position)
     val prev = neighbor.getPrevChapter(this)
     if (prev!=null && !prev.skip) {
@@ -143,17 +143,17 @@ fun IChapterEditor.addChapterAndDisableBefore(position: Float, label: String = "
     return addChapter(position, label, skip=prev?.skip?:false)
 }
 
-fun IChapterEditor.removeNextChapter(position: Float):Boolean {
+fun IChapterEditor.removeNextChapter(position: Seconds):Boolean {
     val neighbor = getNeighborChapters(position)
     return removeChapterAt(neighbor.next)
 }
 
-fun IChapterEditor.removePreviousChapter(position: Float):Boolean {
+fun IChapterEditor.removePreviousChapter(position: Seconds):Boolean {
     val neighbor = getNeighborChapters(position)
     return removeChapterAt(neighbor.prev)
 }
 
-fun IChapterEditor.toggleSkip(position: Float):Boolean {
+fun IChapterEditor.toggleSkip(position: Seconds):Boolean {
     val neighbor = getNeighborChapters(position)
     val index = if (neighbor.hit>=0) neighbor.hit else neighbor.prev
     val chapter = chapterAt(index) ?: return false
