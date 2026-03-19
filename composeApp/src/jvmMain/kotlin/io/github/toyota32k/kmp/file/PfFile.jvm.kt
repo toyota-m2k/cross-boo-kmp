@@ -32,12 +32,12 @@ class JvmPfStore(override val isSupportDirectory: Boolean=true) : IPfStore {
             }
     }
     override suspend fun pickDirectory(title:String): IPfDirectory? {
-        val dir = FileKit.openDirectoryPicker(title) ?: return null
+        val dir = FileKit.openDirectoryPicker() ?: return null
         return JvmPfDirectory(dir)
     }
 
     override suspend fun pickFiles(title:String, type: FileKitType): List<IPfFile>? {
-        return FileKit.openFilePicker(type, mode = FileKitMode.Multiple(), title,) ?.map {
+        return FileKit.openFilePicker(type, mode = FileKitMode.Multiple()) ?.map {
             JvmPfFile(it)
         }
     }

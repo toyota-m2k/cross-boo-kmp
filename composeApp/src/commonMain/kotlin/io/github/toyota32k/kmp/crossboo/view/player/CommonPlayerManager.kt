@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import io.github.kdroidfilter.composemediaplayer.VideoPlayerError
 import io.github.kdroidfilter.composemediaplayer.VideoPlayerState
 import io.github.kdroidfilter.composemediaplayer.VideoPlayerSurface
+import io.github.kdroidfilter.composemediaplayer.createVideoPlayerState
 import io.github.kdroidfilter.composemediaplayer.rememberVideoPlayerState
 import io.github.toyota32k.kmp.crossboo.model.IMediaFileItem
 import io.github.toyota32k.kmp.crossboo.model.IMediaItem
@@ -19,6 +20,16 @@ import io.github.toyota32k.kmp.crossboo.model.Seconds.Companion.ms
 import io.github.toyota32k.kmp.crossboo.model.Seconds.Companion.seconds
 import io.github.toyota32k.kmp.util.IUtPropOwner
 import io.github.toyota32k.kmp.util.UtLog
+
+/**
+ * kdroidfilter.composemediaplayer を利用するプレーヤークラス
+ * https://github.com/kdroidFilter/ComposeMediaPlayer
+ *
+ * - Web (JS) を含む全プラットフォームに対応
+ * - スライダーによるシークがクソ ... 特に Desktop ではほとんど使い物にならない
+ * - Androidはそこそこ動くが、再生を停止した状態だと、シークしても currentTime が変化しないので、表示が更新されない。
+ * - Desktop (Windows) だと、初回再生時にsurfaceが更新されず真っ黒のままになる。ウィンドウをリサイズすると再生が始まる。
+ */
 
 class CommonPlayerManager : IPlayerManager, IUtPropOwner {
     companion object {
@@ -58,7 +69,6 @@ class CommonPlayerManager : IPlayerManager, IUtPropOwner {
         playerStateRef.seekTo(playerStateRef.sliderPos)
         logger.debug("finish at ${playerStateRef.sliderPos}")
     }
-
 
 
     @Composable
