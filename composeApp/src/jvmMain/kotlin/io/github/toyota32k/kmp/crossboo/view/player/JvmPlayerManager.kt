@@ -162,32 +162,24 @@ class JvmPlayerManager : IPlayerManager {
                                     source.url
                                 }
                                 is IMediaFileItem -> {
-                                    if (source.file.hasPath) {
-                                        val file = File(source.file.path)
-                                        if (!file.exists()) {
-                                            val error = "File does not exist: ${file.absolutePath}"
-                                            logger.error(error)
-                                            initializationError = error
-                                            status = PlayerState.ERROR
-                                            return@runLater
-                                        }
-                                        if (!file.canRead()) {
-                                            val error = "File is not readable: ${file.absolutePath}"
-                                            logger.error(error)
-                                            initializationError = error
-                                            status = PlayerState.ERROR
-                                            return@runLater
-                                        }
-                                        val fileUrl = file.toURI().toString()
-                                        logger.debug("Local file: $fileUrl")
-                                        fileUrl
-                                    } else {
-                                        val error = "File path is not available"
+                                    val file = File(source.file.path)
+                                    if (!file.exists()) {
+                                        val error = "File does not exist: ${file.absolutePath}"
                                         logger.error(error)
                                         initializationError = error
                                         status = PlayerState.ERROR
                                         return@runLater
                                     }
+                                    if (!file.canRead()) {
+                                        val error = "File is not readable: ${file.absolutePath}"
+                                        logger.error(error)
+                                        initializationError = error
+                                        status = PlayerState.ERROR
+                                        return@runLater
+                                    }
+                                    val fileUrl = file.toURI().toString()
+                                    logger.debug("Local file: $fileUrl")
+                                    fileUrl
                                 }
                                 else -> {
                                     val error = "Unsupported media source type: ${source::class.simpleName}"

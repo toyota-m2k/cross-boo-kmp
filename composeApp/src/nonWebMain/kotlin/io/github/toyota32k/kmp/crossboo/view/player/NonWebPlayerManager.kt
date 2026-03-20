@@ -139,7 +139,7 @@ class NonWebPlayerManager : IPlayerManager {
                 if (source is IMediaRemoteItem) {
                     logger.debug(source.url)
                     loadUrl(source.url)
-                } else if (source is IMediaFileItem && source.file.hasPath) {
+                } else if (source is IMediaFileItem) {
                     logger.debug(source.file.path)
                     loadUrl(source.file.path)
                 }

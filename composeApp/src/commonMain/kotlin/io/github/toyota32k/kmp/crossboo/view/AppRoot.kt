@@ -36,12 +36,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
+import io.github.toyota32k.kmp.crossboo.AppSettings
 import io.github.toyota32k.kmp.crossboo.model.EmptyMediaSource
 import io.github.toyota32k.kmp.crossboo.model.IMediaItem
 import io.github.toyota32k.kmp.crossboo.model.IMediaSource
 import io.github.toyota32k.kmp.crossboo.model.MediaSource
 import io.github.toyota32k.kmp.util.UtLog
 import kotlinx.coroutines.launch
+import org.koin.compose.koinInject
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -55,11 +57,20 @@ fun AppRoot() {
     var selectedVideo by remember { mutableStateOf<IMediaItem?>(null) }
     var mediaSource by remember { mutableStateOf<IMediaSource>(EmptyMediaSource)}
     val logger = UtLog("Root", null, "io.github.toyota32k.kmp.boo.bookmp.ui")
+    val appSettings: AppSettings = koinInject()
 
     LaunchedEffect(isWideScreen) {
         if (isWideScreen && drawerState.isOpen) {
             // ワイド画面になった、かつドロワーが開いていたら閉じる
             drawerState.close()
+        }
+    }
+    LaunchedEffect(Unit) {
+        if (appSettings.targetFolder!=null) {
+            val src = MediaSource.listLocalFilesIn(appSettings.targetFolder!!)
+            if (src!=null) {
+                mediaSource = src
+            }
         }
     }
 
@@ -126,6 +137,7 @@ fun AppRoot() {
                                         val src = MediaSource.getLocalSource()
                                         if (src!=null) {
                                             mediaSource = src
+                                            appSettings.targetFolder = src.parent?.path
                                         }
                                     }
                                 },

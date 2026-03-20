@@ -18,19 +18,20 @@ interface IPfFile {
     val nameWithoutExtension: String get() = platformFile.nameWithoutExtension
     val size: Long get() = platformFile.size()
     val mimeType: MimeType? get() = platformFile.mimeType()
-    val isDirectory:Boolean get() = false
-    val hasPath: Boolean get() = true
+    val isDirectory:Boolean
+    fun serialize():String?
 }
 
 interface IPfDirectory : IPfFile {
     val children: List<IPfFile>
-    override val isDirectory:Boolean get() = true
 }
 
 interface IPfStore {
     val isSupportDirectory: Boolean
     suspend fun pickDirectory(title:String): IPfDirectory?
     suspend fun pickFiles(title:String, type:FileKitType): List<IPfFile>?
+
+    fun deserialize(serializedString: String): IPfFile?
 }
 
 expect fun pfStoreModule(): Module

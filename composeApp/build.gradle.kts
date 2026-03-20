@@ -57,6 +57,8 @@ kotlin {
 
             api(project.dependencies.platform(libs.koin.bom))
             api(libs.koin.core)
+            api(libs.koin.compose)
+            api(libs.koin.compose.viewmodel)
             api(libs.kotlinx.serialization.json)
 
             implementation("io.github.vinceglb:filekit-core:0.13.0")
@@ -64,6 +66,11 @@ kotlin {
             implementation("io.github.vinceglb:filekit-dialogs-compose:0.13.0")
 
             api(libs.kdroid.player)
+
+            // 設定値保存用
+            implementation(libs.multiplatform.settings)
+            implementation(libs.multiplatform.settings.no.arg)
+            // プレイリスト保存用（オプション: DataStore を使う場合）
         }
 
         // web (js/wasm) 以外 (jvm/android/ios)
@@ -141,6 +148,10 @@ kotlin {
         }
         webMain {
             dependsOn(commonMain.get())
+//            dependencies {
+//                implementation("org.jetbrains.kotlinx:kotlinx-html-js:0.11.0")
+//                implementation("org.jetbrains.kotlin-wrappers:kotlin-browser:1.0.0-pre.835")
+//            }
         }
         jsMain {
             dependsOn(webMain.get())

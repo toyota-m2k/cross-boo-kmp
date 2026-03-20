@@ -13,13 +13,16 @@ import org.koin.core.module.Module
 import org.koin.dsl.module
 
 class IOSPfStore(override val isSupportDirectory: Boolean=true) : IPfStore {
-    class IOSPfFile(override val platformFile: PlatformFile) : IPfFile {
+    abstract class IOSAbsPfFile(override val platformFile: PlatformFile, override val isDirectory: Boolean) : IPfFile {
         override val path: String
             get() = platformFile.path
+        override fun serialize(): String {
+            return platformFile.path
+        }
     }
-    class IOSPfDirectory(override val platformFile: PlatformFile) : IPfDirectory {
-        override val path: String
-            get() = platformFile.path
+    class IOSPfFile(platformFile: PlatformFile) : IOSAbsPfFile(platformFile, false)
+
+    class IOSPfDirectory(platformFile: PlatformFile) : IOSAbsPfFile(platformFile, true), IPfDirectory {
         override val children: List<IPfFile>
             get() {
                 if (!platformFile.isDirectory()) return emptyList()
@@ -31,14 +34,25 @@ class IOSPfStore(override val isSupportDirectory: Boolean=true) : IPfStore {
             }
     }
     override suspend fun pickDirectory(title:String): IPfDirectory? {
-        val dir = FileKit.openDirectoryPicker(title) ?: return null
+        val dir = FileKit.openDirectoryPicker() ?: return null
         return IOSPfDirectory(dir)
     }
 
     override suspend fun pickFiles(title:String, type: FileKitType): List<IPfFile>? {
-        return FileKit.openFilePicker(type, mode = FileKitMode.Multiple(), title,) ?.map {
+        return FileKit.openFilePicker(type, mode = FileKitMode.Multiple() ) ?.map {
             IOSPfFile(it)
         }
+    }
+
+    override fun deserialize(serializedString: String): IPfFile {
+        return PlatformFile(serializedString).run {
+            if (isDirectory()) {
+                IOSPfDirectory(this)
+            } else {
+                IOSPfDirectory(this)
+            }
+        }
+
     }
 }
 

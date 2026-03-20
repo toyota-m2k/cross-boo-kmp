@@ -13,14 +13,16 @@ import org.koin.core.module.Module
 import org.koin.dsl.module
 
 class JvmPfStore(override val isSupportDirectory: Boolean=true) : IPfStore {
-    class JvmPfFile(override val platformFile: PlatformFile) : IPfFile {
+    abstract class JvmPfAbsFile(override val platformFile: PlatformFile, override val isDirectory: Boolean) : IPfFile {
         override val path: String
             get() = platformFile.path
+        override fun serialize(): String {
+            return platformFile.path
+        }
     }
-    class JvmPfDirectory(override val platformFile: PlatformFile) : IPfDirectory {
-        override val path: String
-            get() = platformFile.path
+    class JvmPfFile(platformFile: PlatformFile) : JvmPfAbsFile(platformFile, false)
 
+    class JvmPfDirectory(override val platformFile: PlatformFile) : JvmPfAbsFile(platformFile,true), IPfDirectory {
         override val children: List<IPfFile>
             get() {
                 if (!platformFile.isDirectory()) return emptyList()
@@ -39,6 +41,16 @@ class JvmPfStore(override val isSupportDirectory: Boolean=true) : IPfStore {
     override suspend fun pickFiles(title:String, type: FileKitType): List<IPfFile>? {
         return FileKit.openFilePicker(type, mode = FileKitMode.Multiple()) ?.map {
             JvmPfFile(it)
+        }
+    }
+
+    override fun deserialize(serializedString: String): IPfFile? {
+        return PlatformFile(serializedString).run {
+            if (isDirectory()) {
+                JvmPfDirectory(this)
+            } else {
+                JvmPfFile(this)
+            }
         }
     }
 }
