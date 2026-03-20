@@ -52,7 +52,7 @@ fun MediaPlayer(modifier: Modifier, source: IMediaItem, chapterList: IChapterLis
 
     val isFullscreen by remember { mutableStateOf(false) }
     playerManager.Player(modifier, source) {
-            Box(modifier = Modifier.fillMaxSize()) {
+            Box(modifier = Modifier.fillMaxWidth()) {
                 // Regular UI
                 // 下部コントロールバー
 //                var seekingByUser: Seconds? by remember { mutableStateOf(null) }

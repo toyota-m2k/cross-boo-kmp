@@ -1,4 +1,5 @@
 import org.gradle.kotlin.dsl.api
+import org.gradle.kotlin.dsl.implementation
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -17,7 +18,7 @@ kotlin {
             jvmTarget.set(JvmTarget.JVM_21)
         }
     }
-    
+
     listOf(
         iosArm64(),
         iosSimulatorArm64()
@@ -27,20 +28,20 @@ kotlin {
             isStatic = true
         }
     }
-    
+
     jvm()
-    
+
     js {
         browser()
         binaries.executable()
     }
-    
+
     @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
         browser()
         binaries.executable()
     }
-    
+
     sourceSets {
         commonMain.dependencies {
             implementation(libs.compose.runtime)
@@ -84,6 +85,41 @@ kotlin {
                 // jvmAndroidMain に入れるべきか悩みどころ。
                 // 当面、動画編集機能は デスクトップ版のみ対応予定なので、こちらに入れる。
                 implementation("org.bytedeco:javacv-platform:1.5.13")
+
+                val javaFxVersion = "21.0.2"
+
+                // プロパティで全プラットフォームを含めるかどうかを制御
+                var includeAllPlatforms = project.findProperty("javafx.include.all.platforms")?.toString()?.toBoolean() ?: false
+
+                if (!includeAllPlatforms) {
+                    // 実行中のタスクを確認して自動判定
+                    includeAllPlatforms || gradle.startParameter.taskNames.any {
+                        it.contains("package", ignoreCase = true) || it.contains("Distribution", ignoreCase = true)
+                    }
+                }
+
+                val platforms = if (includeAllPlatforms) {
+                    // フラグによる指定または、配布タスク実行時: 全プラットフォーム
+                    println("JavaFX: Including all platforms for distribution")
+                    listOf("win", "mac", "linux")
+                } else {
+                    // 開発時: 現在のプラットフォームのみ
+                    val osName = System.getProperty("os.name").lowercase()
+                    val platform = when {
+                        osName.contains("win") -> "win"
+                        osName.contains("mac") -> "mac"
+                        osName.contains("linux") -> "linux"
+                        else -> throw GradleException("Unsupported OS: $osName")
+                    }
+                    println("JavaFX: Including only current platform: $platform")
+                    listOf(platform)
+                }
+
+                listOf("base", "graphics", "controls", "media", "swing").forEach { module ->
+                    platforms.forEach { platform ->
+                        implementation("org.openjfx:javafx-$module:$javaFxVersion:$platform")
+                    }
+                }
             }
         }
         androidMain {
